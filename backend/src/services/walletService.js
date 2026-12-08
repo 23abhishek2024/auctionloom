@@ -1,6 +1,6 @@
 const pool = require('../db');
 const { AppError } = require('../utils/AppError');
-const { toCents, splitSale } = require('../utils/validators');
+const { toCents, fromCents, splitSale } = require('../utils/validators');
 
 /**
  * Wallet Service
@@ -152,8 +152,9 @@ async function creditWallet({
     );
     const wallet = lockRes.rows[0];
 
-    const prevBalance = parseFloat(wallet.balance);
-    const newBalance = Math.round((prevBalance + numericAmount) * 100) / 100;
+    // Money is added in whole cents (integers), never in floating point, so no rounding drift
+    const amountCents = toCents(numericAmount);
+    const newBalance = fromCents(toCents(wallet.balance) + amountCents);
     const newVersion = (wallet.version || 0) + 1;
 
     // 4. Update wallet balance
@@ -175,7 +176,7 @@ async function creditWallet({
       [
         wallet.id,
         type,
-        numericAmount,
+        fromCents(amountCents),
         newBalance,
         referenceType,
         referenceId,
@@ -274,9 +275,12 @@ async function debitWallet({
     const wallet = lockRes.rows[0];
 
     const currentBalance = parseFloat(wallet.balance);
+    // Compare and subtract in whole cents (integers), never in floating point
+    const balanceCents = toCents(wallet.balance);
+    const amountCents = toCents(numericAmount);
 
     // 4. Invariant Check: Overdraft protection
-    if (currentBalance < numericAmount) {
+    if (balanceCents < amountCents) {
       throw new InsufficientFundsError(
         `Insufficient funds. Balance ($${currentBalance.toFixed(2)}) is less than required ($${numericAmount.toFixed(2)})`,
         currentBalance,
@@ -284,7 +288,7 @@ async function debitWallet({
       );
     }
 
-    const newBalance = Math.round((currentBalance - numericAmount) * 100) / 100;
+    const newBalance = fromCents(balanceCents - amountCents);
     const newVersion = (wallet.version || 0) + 1;
 
     // 5. Update wallet balance
@@ -306,7 +310,7 @@ async function debitWallet({
       [
         wallet.id,
         type,
-        numericAmount,
+        fromCents(amountCents),
         newBalance,
         referenceType,
         referenceId,
