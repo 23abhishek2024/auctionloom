@@ -47,14 +47,14 @@ const generateFallbackCopy = (keywords, category = 'General') => {
     .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
     .join(' ');
 
-  const title = `${capitalized} — Authentic Collector's Edition`;
+  // Fallback used only when the AI call fails. It is a neutral draft for the seller to edit:
+  // it must not claim anything nobody has checked (authenticity, condition, appraisal, shipping).
+  const title = `${capitalized}`;
 
-  const description = 
-`Now presented for competitive auction: an outstanding example of ${capitalized}. This distinguished piece represents exceptional craftsmanship and enduring collector prestige.
+  const description =
+`${capitalized}, offered for auction on AuctionLoom.
 
-The item exhibits remarkable preservation with all original markings, finishes, and structural integrity fully intact. Inspected and verified by certified appraisers, it stands as a testament to historical importance and refined design, making it an invaluable addition to any premier collection.
-
-Offered exclusively through AuctionLoom with full documentation, tamper-evident security seal, and expedited insured freight. Bidders are advised to submit early bids as competitive interest is anticipated.`;
+This is an automatic draft because the AI writing assistant was not available. Please replace it with your own description: the item's condition, age, size, any flaws, what is included, and how it will be delivered.`;
 
   return {
     title,

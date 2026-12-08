@@ -57,6 +57,8 @@ const parseMoney = (val) => {
 
 // The same amount in whole cents, for exact comparisons (101.10 -> 10110)
 const toCents = (amount) => Math.round(parseFloat(amount) * 100);
+// Whole cents back to an exact 2-decimal string for NUMERIC columns (12345 -> "123.45")
+const fromCents = (cents) => (cents / 100).toFixed(2);
 
 // ── Platform fee ────────────────────────────────────────────────
 // 5% of the hammer price goes to the platform, the rest to the seller. Worked out in whole cents and
@@ -165,6 +167,7 @@ module.exports = {
   isPositiveNumber,
   parseMoney,
   toCents,
+  fromCents,
   PLATFORM_FEE_PERCENT,
   splitSale,
   MAX_AMOUNT,

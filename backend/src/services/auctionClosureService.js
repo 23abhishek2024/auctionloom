@@ -4,7 +4,7 @@ const bidModel = require('../models/bidModel');
 const emailService = require('./emailService');
 const walletService = require('./walletService');
 const { AppError } = require('../utils/AppError');
-const { splitSale } = require('../utils/validators');
+const { splitSale, toCents } = require('../utils/validators');
 
 /**
  * Auction Closure Service
@@ -61,7 +61,7 @@ async function closeAuction(auctionId) {
     if (winnerId && highestBid) {
       try {
         const winnerWallet = await walletService.getOrCreateWallet(winnerId);
-        if (parseFloat(winnerWallet.balance) >= parseFloat(highestBid.amount)) {
+        if (toCents(winnerWallet.balance) >= toCents(highestBid.amount)) {
           console.log(`[AuctionClosure] ⚡ Auto-settling lot ${auctionId} from winner's wallet ($${winnerWallet.balance} >= $${highestBid.amount})...`);
           await walletService.settleLotEscrow({
             auctionId,
